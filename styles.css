@@ -833,6 +833,7 @@ button {
   body {
     background: #ffffff;
     font-size: 9pt;
+    line-height: 1.45;
     scroll-behavior: auto;
   }
 
@@ -855,8 +856,8 @@ button {
     min-height: 0;
     grid-template-columns: 0.72fr 1fr;
     gap: 12mm;
-    padding: 10mm 0 12mm;
-    break-after: page;
+    padding: 7mm 0 8mm;
+    break-inside: avoid;
   }
 
   .hero-image-wrap {
@@ -873,7 +874,7 @@ button {
   }
 
   .content-section {
-    padding: 9mm 0;
+    padding: 7mm 0;
   }
 
   .section-heading {
