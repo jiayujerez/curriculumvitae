@@ -211,6 +211,58 @@
     });
 
     document.querySelector("#print-cv").addEventListener("click", () => window.print());
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!prefersReducedMotion && "IntersectionObserver" in window) {
+      document.body.classList.add("motion-ready");
+
+      const revealItems = document.querySelectorAll(
+        ".hero-image-wrap, .hero-copy > *, .section-heading, .campaign-card, .experience-item, .detail-column, .site-footer > *"
+      );
+      const revealGroups = new Map();
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -32px 0px" });
+
+      revealItems.forEach((item) => {
+        const group = item.parentElement;
+        const order = revealGroups.get(group) || 0;
+        revealGroups.set(group, order + 1);
+        item.classList.add("reveal-item");
+        item.style.setProperty("--reveal-delay", `${Math.min(order, 4) * 90}ms`);
+        revealObserver.observe(item);
+      });
+    }
+
+    if (!prefersReducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      document.querySelectorAll(".hero-image-wrap, .campaign-art").forEach((element) => {
+        element.addEventListener("pointerenter", () => {
+          element.classList.add("is-tilting");
+        });
+
+        element.addEventListener("pointermove", (event) => {
+          const bounds = element.getBoundingClientRect();
+          const x = Math.max(-1, Math.min(1, ((event.clientX - bounds.left) / bounds.width) * 2 - 1));
+          const y = Math.max(-1, Math.min(1, ((event.clientY - bounds.top) / bounds.height) * 2 - 1));
+          element.style.setProperty("--tilt-x", `${(-y * 4).toFixed(2)}deg`);
+          element.style.setProperty("--tilt-y", `${(x * 4).toFixed(2)}deg`);
+          element.style.setProperty("--pointer-x", `${((x + 1) * 50).toFixed(1)}%`);
+          element.style.setProperty("--pointer-y", `${((y + 1) * 50).toFixed(1)}%`);
+        });
+
+        element.addEventListener("pointerleave", () => {
+          element.classList.remove("is-tilting");
+          element.style.setProperty("--tilt-x", "0deg");
+          element.style.setProperty("--tilt-y", "0deg");
+        });
+      });
+    }
   </script>
 </body>
 </html>
